@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameVerse Reviews</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: #0b0f19;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #334155;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .search-bar {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            border: 1px solid #334155;
+            background: #1e293b;
+            color: white;
+            width: 300px;
+        }
+
+        .auth-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .auth-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .game-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #334155;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .game-img {
+            width: 100%;
+            height: 140px;
+            background: linear-gradient(45deg, #1e3a8a, #3b82f6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .game-info {
+            padding: 1rem;
+        }
+
+        .game-title {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .game-genre {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Modal / Overlay Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        /* Review Form and List */
+        .review-form {
+            margin-top: 1.5rem;
+            border-top: 1px solid #334155;
+            padding-top: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group select, .form-group textarea, .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: white;
+            border-radius: 6px;
+        }
+
+        .reviews-list {
+            margin-top: 1.5rem;
+        }
+
+        .review-item {
+            background: #0f172a;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--accent);
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .star-rating {
+            color: #f59e0b;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">GameVerse</div>
+        <input type="text" class="search-bar" id="search" placeholder="Search 20 popular games..." oninput="filterGames()">
+        <button class="auth-btn" id="authBtn" onclick="toggleAuth()">Sign In</button>
+    </header>
+
+    <div class="container">
+        <div class="hero">
+            <h1>Player Reviews & Ratings</h1>
+            <p>Sign in to share your thoughts on the world's top 20 games.</p>
+        </div>
+
+        <div class="game-grid" id="gameGrid"></div>
+    </div>
+
+    <!-- Game Detail & Review Modal -->
+    <div class="modal" id="gameModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h2 id="modalGameTitle">Game Title</h2>
+            <p id="modalGameGenre" style="color: var(--text-muted); margin-bottom: 1rem;">Genre</p>
+            
+            <h3>User Reviews</h3>
+            <div class="reviews-list" id="reviewsList"></div>
+
+            <div class="review-form" id="reviewFormContainer">
+                <h3>Submit a Review</h3>
+                <div id="formPlaceholder" style="color: var(--text-muted); margin-top: 0.5rem;"></div>
+                <form id="actualForm" onsubmit="submitReview(event)">
+                    <div class="form-group">
+                        <label>Rating</label>
+                        <select id="reviewRating" required>
+                            <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+                            <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                            <option value="3">⭐⭐⭐ (3/5)</option>
+                            <option value="2">⭐⭐ (2/5)</option>
+                            <option value="1">⭐ (1/5)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Your Review</label>
+                        <textarea id="reviewText" rows="4" placeholder="What did you like or dislike about this game?" required></textarea>
+                    </div>
+                    <button type="submit" class="auth-btn">Submit Review</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sign In Modal -->
+    <div class="modal" id="authModal">
+        <div class="modal-content" style="max-width: 400px;">
+            <span class="close-btn" onclick="closeAuthModal()">&times;</span>
+            <h2>Sign In</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Enter any username to jump into the community.</p>
+            <form onsubmit="handleSignIn(event)">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="usernameInput" required placeholder="e.g., GamerX">
+                </div>
+                <button type="submit" class="auth-btn" style="width: 100%;">Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // List of 20 popular games
+        const games = [
+            { id: 1, title: "Geometry Dash", genre: "Rhythm Platformer" },
+            { id: 2, title: "Minecraft", genre: "Sandbox Survival" },
+            { id: 3, title: "Fortnite", genre: "Battle Royale" },
+            { id: 4, title: "Roblox", genre: "Game Creation Platform" },
+            { id: 5, title: "Brawl Stars", genre: "Action MOBA" },
+            { id: 6, title: "FC 26", genre: "Sports Simulation" },
+            { id: 7, title: "Grand Theft Auto V", genre: "Action-Adventure" },
+            { id: 8, title: "League of Legends", genre: "Strategy MOBA" },
+            { id: 9, title: "Valorant", genre: "Tactical Shooter" },
+            { id: 10, title: "Counter-Strike 2", genre: "Tactical Shooter" },
+            { id: 11, title: "Apex Legends", genre: "Battle Royale" },
+            { id: 12, title: "Among Us", genre: "Social Deduction" },
+            { id: 13, title: "Call of Duty: Warzone", genre: "Battle Royale" },
+            { id: 14, title: "Rocket League", genre: "Sports Arcade" },
+            { id: 15, title: "Cyberpunk 2077", genre: "Action RPG" },
+            { id: 16, title: "Elden Ring", genre: "Action RPG" },
+            { id: 17, title: "Genshin Impact", genre: "Action RPG" },
+            { id: 18, title: "Stardew Valley", genre: "Farming Simulation" },
+            { id: 19, title: "Terraria", genre: "Sandbox Adventure" },
+            { id: 20, title: "Overwatch 2", genre: "Hero Shooter" }
+        ];
+
+        let currentUser = localStorage.getItem('currentUser') || null;
+        let activeGameId = null;
+
+        // Initialize App
+        function init() {
+            renderGames(games);
+            updateAuthUI();
+            
+// Seed sample reviews if emptyif (!localStorage.getItem('gameReviews')) {const sampleReviews = {1: [{ user: "DashMaster", rating: "5", text: "Incredibly challenging but so rewarding!", date: "2026-05-10" }],2: [{ user: "BlockBuilder", rating: "5", text: "The best survival game ever made.", date: "2026-06-01" }]};localStorage.setItem('gameReviews', JSON.stringify(sampleReviews));}}function renderGames(gamesList) {const grid = document.getElementById('gameGrid');grid.innerHTML = '';gamesList.forEach(game => {const card = document.createElement('div');card.className = 'game-card';card.onclick = () => openGame(game.id);card.innerHTML = <div class="game-img">${game.title}</div> <div class="game-info"> <div class="game-title">${game.title}</div> <div class="game-genre">${game.genre}</div> </div>;grid.appendChild(card);});}function filterGames() {const query = document.getElementById('search').value.toLowerCase();const filtered = games.filter(g => g.title.toLowerCase().includes(query) || g.genre.toLowerCase().includes(query));renderGames(filtered);}function updateAuthUI() {const btn = document.getElementById('authBtn');if (currentUser) {btn.innerText = Sign Out (${currentUser});} else {btn.innerText = "Sign In";}updateFormVisibility();}function toggleAuth() {if (currentUser) {currentUser = null;localStorage.removeItem('currentUser');updateAuthUI();} else {document.getElementById('authModal').style.display = 'flex';}}function closeAuthModal() {document.getElementById('authModal').style.display = 'none';}function handleSignIn(e) {e.preventDefault();const user = document.getElementById('usernameInput').value.trim();if (user) {currentUser = user;localStorage.setItem('currentUser', user);updateAuthUI();closeAuthModal();}}function openGame(id) {activeGameId = id;const game = games.find(g => g.id === id);document.getElementById('modalGameTitle').innerText = game.title;document.getElementById('modalGameGenre').innerText = game.genre;renderReviews();updateFormVisibility();document.getElementById('gameModal').style.display = 'flex';}function closeModal() {document.getElementById('gameModal').style.display = 'none';activeGameId = null;}function updateFormVisibility() {const form = document.getElementById('actualForm');const placeholder = document.getElementById('formPlaceholder');if (currentUser) {form.style.display = 'block';placeholder.style.display = 'none';} else {form.style.display = 'none';placeholder.style.display = 'block';placeholder.innerText = "⚠️ You must be signed in to submit a review.";}}function renderReviews() {const list = document.getElementById('reviewsList');list.innerHTML = '';const allReviews = JSON.parse(localStorage.getItem('gameReviews')) || {};const gameReviews = allReviews[activeGameId] || [];if (gameReviews.length === 0) {list.innerHTML = 'No reviews yet. Be the first!';return;}gameReviews.forEach(r => {const div = document.createElement('div');div.className = 'review-item';let stars = '⭐'.repeat(parseInt(r.rating));div.innerHTML = <div class="review-header"> <span><strong>${r.user}</strong></span> <span>${r.date}</span> </div> <div class="star-rating" style="margin-bottom:0.5rem;">${stars}</div> <p>${r.text}</p>;list.appendChild(div);});}function submitReview(e) {e.preventDefault();if (!currentUser || !activeGameId) return;const rating = document.getElementById('reviewRating').value;const text = document.getElementById('reviewText').value.trim();const date = new Date().toISOString().split('T')[0];const allReviews = JSON.parse(localStorage.getItem('gameReviews')) || {};if (!allReviews[activeGameId]) allReviews[activeGameId] = [];allReviews[activeGameId].unshift({ user: currentUser, rating, text, date });localStorage.setItem('gameReviews', JSON.stringify(allReviews));document.getElementById('reviewText').value = '';renderReviews();}// Initialize on loadwindow.onload = init;
